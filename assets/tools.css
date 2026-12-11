@@ -34,3 +34,49 @@
 .tools-body :focus-visible{outline-color:#906600}
 .tool-hero :focus-visible{outline-color:var(--gold)}
 @media(max-width:720px){.tool-hero{padding:36px 20px}.tool-hero h1{font-size:2.25rem}.tool-split,.tools-body .offer-grid,.answer-options{grid-template-columns:1fr}.tool-split{gap:24px}.tool-split .calendar-preview{max-height:400px}.form-actions>*{width:100%}#strategy-form legend{font-size:1.25rem}.tool-subnav{padding:12px 20px;gap:0 16px}.tools-body .page-section h2{font-size:1.75rem}}
+
+/* Campaign layout reuses the site's type, colour and button tokens. */
+.campaign-hero{padding:64px 5%;background-color:var(--ink);background-image:linear-gradient(90deg,var(--ink) 35%,rgba(20,0,21,.94) 47%,rgba(20,0,21,.08) 83%),url('/assets/arixon-mascotte-intro.jpg');background-size:cover,auto 100%;background-position:center,right center;background-repeat:no-repeat}
+.campaign-hero h1{font-size:4rem;line-height:1.06;max-width:680px;margin:20px 0 24px;text-wrap:initial}
+.campaign-hero h1 span{color:var(--gold2)}
+.campaign-hero p{max-width:570px}
+.campaign-hero .site-button{margin-top:16px;padding:16px 24px}
+.campaign-hero .campaign-note{font-size:1rem;margin:16px 0 0;color:#e8e1e9}
+.campaign-facts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:32px;max-width:1280px;margin:auto;padding:32px 5%;border-bottom:1px solid var(--line)}
+.campaign-facts>div{display:grid;align-content:start;gap:4px}
+.campaign-facts strong{font-size:1.75rem;line-height:1.2}
+.campaign-facts span{font-size:1rem;color:var(--muted)}
+.campaign-section h2{max-width:860px;font-size:3rem;line-height:1.12;text-wrap:balance}
+.campaign-tag{font-size:1rem;font-weight:800;color:#755600;margin:0 0 16px}
+.campaign-soft{background:#f4f2f4}
+.calendar-spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:40px}
+.calendar-spread figure{min-width:0;margin:0}
+.calendar-spread img{width:100%;height:auto;aspect-ratio:595/842;border:1px solid var(--line);box-shadow:0 12px 32px #14001512;transition:transform .2s}
+.calendar-spread a:hover img{transform:translateY(-4px)}
+.calendar-spread figcaption{padding:24px 0 0}
+.calendar-spread figcaption>span{display:block;color:#755600;font-weight:800;margin-bottom:12px}
+.calendar-spread p{margin:0;color:var(--muted)}
+.campaign-steps{counter-reset:step;list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin:40px 0 0}
+.campaign-steps li{counter-increment:step;border-top:2px solid var(--line);padding-top:20px}
+.campaign-steps li::before{content:'0' counter(step);display:block;font-size:1.25rem;font-weight:800;color:#755600;margin-bottom:20px}
+.campaign-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:40px}
+.campaign-benefits article{border-top:2px solid var(--gold);padding-top:24px}
+.campaign-benefits span{display:block;color:var(--muted);margin-bottom:20px}
+.campaign-benefits p,.campaign-steps p{margin:0;color:var(--muted)}
+.campaign-proof{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;align-items:center}
+.campaign-quote{border-left:3px solid var(--gold);padding:16px 0 16px 28px}
+.campaign-quote strong{font-size:1.75rem;line-height:1.3;display:block}
+.campaign-quote span{display:block;color:var(--muted);margin-top:20px}
+.campaign-faq{max-width:900px}
+.campaign-faq details{border-top:1px solid var(--line)}
+.campaign-faq details:last-child{border-bottom:1px solid var(--line)}
+.campaign-faq summary{cursor:pointer;font-size:1.125rem;font-weight:750;padding:22px 4px;min-height:44px}
+.campaign-faq p{padding:0 4px 20px;margin:0}
+.campaign-closing{background:var(--ink);color:#fff}
+.campaign-closing .campaign-tag{color:var(--gold2)}
+.campaign-closing .site-button{margin:12px 0}
+.campaign-note{font-size:1rem}
+.tools-body #startplan{background:#f4f2f4;border-top:1px solid var(--line);scroll-margin-top:16px}
+@media(max-width:1050px){.campaign-hero{background-image:linear-gradient(90deg,var(--ink) 25%,rgba(20,0,21,.9) 60%,rgba(20,0,21,.45)),url('/assets/arixon-mascotte-intro.jpg')}.campaign-hero h1{font-size:3.25rem}.campaign-proof{gap:32px}.calendar-spread{gap:20px}}
+@media(max-width:720px){.campaign-hero{padding:32px 20px;background-image:linear-gradient(90deg,rgba(20,0,21,.94),rgba(20,0,21,.86)),url('/assets/arixon-mascotte-intro.jpg')}.campaign-hero h1{font-size:2.25rem;line-height:1.1;margin:16px 0 20px}.campaign-hero p{font-size:1rem}.campaign-hero .eyebrow{font-size:.875rem}.campaign-facts{padding:24px 20px;grid-template-columns:1fr 1fr;gap:24px}.campaign-facts>div:last-child{grid-column:1/-1}.campaign-facts strong{font-size:1.5rem}.campaign-section h2{font-size:2rem}.calendar-spread{grid-template-columns:1fr;gap:36px}.calendar-spread figure{max-width:420px;margin:auto}.campaign-steps,.campaign-benefits,.campaign-proof{grid-template-columns:1fr;gap:28px}.campaign-benefits,.campaign-steps{margin-top:28px}.campaign-quote strong{font-size:1.5rem}.campaign-faq summary{font-size:1rem}.campaign-section h2 br{display:none}}
+@media(prefers-reduced-motion:reduce){.calendar-spread img{transition:none}.calendar-spread a:hover img{transform:none}}

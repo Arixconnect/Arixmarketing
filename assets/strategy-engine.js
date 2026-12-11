@@ -41,8 +41,8 @@ export function createPlan(answers) {
     title:'Jouw social media startplan',platforms,
     context:`Voor ${a.doelgroep==='professionals'?'een zakelijke doelgroep':a.doelgroep==='jong'?'jongvolwassenen':a.doelgroep==='lokaal'?'mensen in jouw omgeving':'een breed consumentenpubliek'} adviseren we te starten met ${primary}. ${current}`,
     pillars,posts,
-    rhythm:`${posts} ${posts===1?'publicatie':'publicaties'} per week, plus ${cap===1?'één korte story wanneer er iets relevants te delen is':'twee korte storymomenten'}. ${Number(a.ritme)>cap?'Je gewenste frequentie is teruggebracht tot een ritme dat beter past bij je beschikbare tijd.':'Plan één vast maakmoment en hergebruik eigen materiaal.'}`,
-    ideas,cta:goal.cta,metric:goal.metric,
+    rhythm:`${posts} ${posts===1?'publicatie':'publicaties'} per week, plus ${primary==='LinkedIn'?'een moment om op relevante berichten en reacties te reageren':cap===1?'één korte story wanneer er iets relevants te delen is':'twee korte storymomenten'}. ${Number(a.ritme)>cap?'Je gewenste frequentie is teruggebracht tot een ritme dat beter past bij je beschikbare tijd.':'Plan één vast maakmoment en hergebruik eigen materiaal.'}`,
+    ideas:primary==='LinkedIn'?ideas.map(idea=>idea.replace(/in een story/g,'in een korte update')):ideas,cta:goal.cta,metric:goal.metric,
     actions:[
       {days:'Dag 1–7',title:'Kies je richting',text:`${goal.task} Kies één onderwerp per contentpijler en verzamel eigen beelden. Plan ${posts} ${posts===1?'publicatie':'publicaties'}.`},
       {days:'Dag 8–14',title:'Maak en publiceer',text:`Werk de eerste ideeën uit. Wissel Educatie (uitleg), Entertainment (plezier) en Emotie (mensen en verhalen) af. ${goal.cta}`},

@@ -4,6 +4,7 @@ import {services, cases} from '../site/content.mjs';
 import {calendarPage, strategyPage, toolLinks} from '../site/sales-pages.mjs';
 import {booking as toolBooking} from '../assets/pricing-data.js';
 import {leadConfig, publicHttps} from '../assets/lead-config.js';
+import {enrichToolPage} from '../site/tool-campaigns.mjs';
 const root = new URL('../', import.meta.url);
 const origin = 'https://www.arixmarketing.nl';
 const booking = 'https://arixmarketing.setmore.com/';
@@ -58,6 +59,7 @@ function hero(label,title,intro,image='/assets/masterbarbershop-case.jpg') { ret
 const section = (title, content, soft=false) => `<section class="page-section${soft?' soft':''}"><div class="inner"><h2>${esc(title)}</h2>${content}</div></section>`;
 const documents = [];
 async function page(path,title,description,body,image='/assets/masterbarbershop-case.jpg') {
+  body = enrichToolPage(path, body);
   const entity = {'@context':'https://schema.org','@type':'Organization','@id':`${origin}/#organization`,name:'Arix Marketing',url:origin,email:'info@arixmarketing.nl',telephone:'+31638212543',address:{'@type':'PostalAddress',addressLocality:'Arnhem',addressCountry:'NL'}};
   const html = `<!doctype html>\n<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | Arix Marketing</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${origin}${path}"><meta property="og:title" content="${esc(title)} | Arix Marketing"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${origin}${path}"><meta property="og:type" content="website"><meta property="og:site_name" content="Arix Marketing"><meta property="og:locale" content="nl_NL"><meta property="og:image" content="${origin}${image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/logo-arixmarketing.svg"><link rel="stylesheet" href="/cookie-consent.css"><script src="/cookie-consent.js"></script><link rel="stylesheet" href="/assets/site.css?v=${version}"><script src="/assets/site.js?v=${version}" defer></script><script type="application/ld+json">${JSON.stringify(entity)}</script></head><body><a class="skip-link" href="#main-content">Naar de inhoud</a>${header(path)}<main id="main-content">${body}</main>${footer()}</body></html>\n`;
   const isTool = toolLinks.some(([url]) => url === path);
@@ -66,6 +68,7 @@ async function page(path,title,description,body,image='/assets/masterbarbershop-
     .replace('</main>', `${newsletter?`<section class="page-section"><div class="inner"><h2>Een goed plan verdient een vervolg.</h2><p>Ontvang tips en aanbiedingen van Arix Marketing over social media, content en websites. Inschrijven is vrijwillig; de gratis tools blijven zonder inschrijving beschikbaar.</p><a class="site-button" href="${esc(newsletter)}" target="_blank" rel="noopener noreferrer">Ontvang tips van Arix</a><p>Je meldt je aan via Brevo en bevestigt je e-mailadres. Afmelden kan in iedere e-mail. Je antwoorden uit de vragenlijst worden niet meegestuurd. <a href="/privacy/">Privacy</a></p></div></section>`:''}</main>`)
     .replace('<body>', '<body class="tools-body">')
     .replaceAll(`href="${booking}"`, `href="${esc(toolBooking)}"`)
+    .replace(`<a class="header-cta" href="${esc(toolBooking)}">Plan een kennismaking</a>`, `<a class="header-cta" href="${path==='/social-media-strategie/'?'#startplan':'#download'}">${path==='/social-media-strategie/'?'Maak mijn startplan':'Download mijn kalender'}</a>`)
     .replace('<main id="main-content">', `<main id="main-content"><nav class="tool-subnav inner" aria-label="Gratis tools">${toolLinks.map(([url,label])=>`<a href="${url}"${url===path?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`) : html;
   await save(path.slice(1)+'index.html',output); documents.push(path);
 }
