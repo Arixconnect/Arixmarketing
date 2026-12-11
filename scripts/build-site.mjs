@@ -1,6 +1,9 @@
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {services, cases} from '../site/content.mjs';
+import {calendarPage, strategyPage, toolLinks} from '../site/sales-pages.mjs';
+import {booking as toolBooking} from '../assets/pricing-data.js';
+import {leadConfig, publicHttps} from '../assets/lead-config.js';
 const root = new URL('../', import.meta.url);
 const origin = 'https://www.arixmarketing.nl';
 const booking = 'https://arixmarketing.setmore.com/';
@@ -57,8 +60,19 @@ const documents = [];
 async function page(path,title,description,body,image='/assets/masterbarbershop-case.jpg') {
   const entity = {'@context':'https://schema.org','@type':'Organization','@id':`${origin}/#organization`,name:'Arix Marketing',url:origin,email:'info@arixmarketing.nl',telephone:'+31638212543',address:{'@type':'PostalAddress',addressLocality:'Arnhem',addressCountry:'NL'}};
   const html = `<!doctype html>\n<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | Arix Marketing</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${origin}${path}"><meta property="og:title" content="${esc(title)} | Arix Marketing"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${origin}${path}"><meta property="og:type" content="website"><meta property="og:site_name" content="Arix Marketing"><meta property="og:locale" content="nl_NL"><meta property="og:image" content="${origin}${image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/logo-arixmarketing.svg"><link rel="stylesheet" href="/cookie-consent.css"><script src="/cookie-consent.js"></script><link rel="stylesheet" href="/assets/site.css?v=${version}"><script src="/assets/site.js?v=${version}" defer></script><script type="application/ld+json">${JSON.stringify(entity)}</script></head><body><a class="skip-link" href="#main-content">Naar de inhoud</a>${header(path)}<main id="main-content">${body}</main>${footer()}</body></html>\n`;
-  await save(path.slice(1)+'index.html',html); documents.push(path);
+  const isTool = toolLinks.some(([url]) => url === path);
+  const newsletter = publicHttps(leadConfig.newsletterFormUrl);
+  const output = isTool ? html.replace('</head>', '<link rel="stylesheet" href="/assets/tools.css"><script type="module" src="/assets/strategy.js"></script></head>')
+    .replace('</main>', `${newsletter?`<section class="page-section"><div class="inner"><h2>Een goed plan verdient een vervolg.</h2><p>Ontvang tips en aanbiedingen van Arix Marketing over social media, content en websites. Inschrijven is vrijwillig; de gratis tools blijven zonder inschrijving beschikbaar.</p><a class="site-button" href="${esc(newsletter)}" target="_blank" rel="noopener noreferrer">Ontvang tips van Arix</a><p>Je meldt je aan via Brevo en bevestigt je e-mailadres. Afmelden kan in iedere e-mail. Je antwoorden uit de vragenlijst worden niet meegestuurd. <a href="/privacy/">Privacy</a></p></div></section>`:''}</main>`)
+    .replace('<body>', '<body class="tools-body">')
+    .replaceAll(`href="${booking}"`, `href="${esc(toolBooking)}"`)
+    .replace('<main id="main-content">', `<main id="main-content"><nav class="tool-subnav inner" aria-label="Gratis tools">${toolLinks.map(([url,label])=>`<a href="${url}"${url===path?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`) : html;
+  await save(path.slice(1)+'index.html',output); documents.push(path);
 }
+await page('/social-media-jaarkalender/', 'Gratis social media jaarkalender 2027', 'Download de gratis Arix Marketing-jaarkalender: twaalf maanden, 52 contentideeën en een praktische planning voor 2027.', calendarPage(), '/assets/arix-marketing-social-20261006.jpg');
+await page('/social-media-strategie/', 'Jouw social media strategie in zes vragen', 'Maak gratis een persoonlijk startplan voor social media. Concrete contentideeën, kanalen en een ritme dat past bij jouw bedrijf.', strategyPage(), '/assets/arix-marketing-social-20261006.jpg');
+const toolsOnly = process.argv.includes('--tools-only');
+if (!toolsOnly) {
 await page('/diensten/','Online zichtbaarheid: onze diensten','Social media, SEO, AI-vindbaarheid, websites en werving voor lokale bedrijven. Kies de aanpak die bij jouw vraag past.',hero('Diensten','Van zichtbaar zijn naar gekozen worden.','Je hoeft niet overal tegelijk te beginnen. Kies de dienst die past bij jouw bedrijf, of start met een zichtbaarheidsanalyse.')+section('Waar wil jij aan werken?',serviceCards())+section('Werk uit de praktijk',caseCards(['broodje-en-co','master-barbershop']),true)+closing());
 for (const s of services) {
   await page(`/diensten/${s.slug}/`,`${s.name} voor lokale bedrijven`,s.description,
@@ -116,5 +130,10 @@ for (const file of ['privacy.html', 'voorwaarden.html', 'annulering-terugbetalin
 const redirect = (target,title) => `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | Arix Marketing</title><link rel="canonical" href="${origin}${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p><a href="${target}">${title}</a></p></body></html>\n`;
 await save('website-campagne/index.html',redirect('/onepage/','Bekijk het onepage-aanbod'));
 await save('studie-case/index.html',redirect('/cases/','Bekijk onze cases'));
+} else {
+  // Keep the existing route inventory when generating only the two free tools.
+  const sitemap = await read('sitemap.xml');
+  for (const [,url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) documents.push(new URL(url).pathname);
+}
 await save('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(documents)].sort().map(p=>`  <url><loc>${origin}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
-console.log(`Generated and synced ${documents.length} pages; existing campaigns and legal routes preserved.`);
+console.log(toolsOnly ? 'Generated only the two free tool pages; existing pages preserved.' : `Generated and synced ${documents.length} pages; existing campaigns and legal routes preserved.`);
