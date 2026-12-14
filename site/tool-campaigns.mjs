@@ -1,4 +1,5 @@
-const pdf = '/downloads/arix-social-media-jaarkalender-2027.pdf';
+import {leadConfig, publicHttps} from '../assets/lead-config.js';
+const pdf = '#download';
 const action = (href, label) => `<a class="site-button" href="${href}">${label}</a>`;
 const section = (id, tag, title, body, tone='') => `<section id="${id}" class="page-section campaign-section ${tone}"><div class="inner"><p class="campaign-tag">${tag}</p><h2>${title}</h2>${body}</div></section>`;
 const faq = items => section('vragen','Goed om te weten','Voordat je begint.',`<div class="campaign-faq">${items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`);
@@ -15,11 +16,28 @@ function calendar() {
     +faq([['Is de kalender echt gratis?','Ja. Je downloadt de PDF direct. Je hoeft geen account aan te maken of je e-mailadres achter te laten.'],['Voor wie is hij bedoeld?','Voor ondernemers die zelf content maken: van horeca en beauty tot winkels, creatieve bedrijven en zakelijke dienstverleners. Pas de ideeën aan je eigen branche aan.'],['Zijn de berichten al voor mij geschreven?','Nee. Je krijgt concrete insteken en planningsruimte, geen kant-en-klare berichten. Jouw eigen voorbeelden en beelden maken de content herkenbaar.'],['Kan ik de kalender printen?','Ja. De PDF bevat vijftien pagina’s op A4-formaat. Je kunt hem digitaal raadplegen of uitprinten en de planning met de hand invullen.'],['Wat als ik nog geen strategie heb?','Begin dan met onze <a href="/social-media-strategie/">gratis strategievragenlijst</a>. Die helpt je kiezen wat je maakt, voor wie en in welk ritme.'],['Krijg ik automatisch marketingmails?','Nee. Alleen als je je apart aanmeldt via Brevo en je e-mailadres bevestigt. Je kunt je in iedere e-mail afmelden.']])
     +section('download','Klaar voor 2027','Je volgende post begint hier.',`<p>Een heel jaar aan vertrekpunten. Jij voegt toe wat jouw bedrijf eigen maakt.</p><a class="site-button" href="${pdf}" download>Download mijn kalender</a><p class="campaign-note">PDF · 15 pagina’s · gratis · geen inschrijving nodig</p>`,'campaign-closing');
 }
-export function enrichToolPage(path, body) {
+function campaignBody(path, body) {
   if(path==='/social-media-jaarkalender/')return calendar();
   if(path!=='/social-media-strategie/')return body;
   const benefits=section('inhoud','Wat je ermee kunt','Van alles willen doen<br>naar weten waar je begint.',`<div class="campaign-benefits"><article><span>01 / Richting</span><h3>Kies je kanalen</h3><p>Een platformadvies dat rekening houdt met je doelgroep en waar je nu al actief bent.</p></article><article><span>02 / Inhoud</span><h3>Vind je onderwerpen</h3><p>Drie contentpijlers en concrete ideeën die aansluiten bij jouw branche of wervingsdoel.</p></article><article><span>03 / Ritme</span><h3>Maak het haalbaar</h3><p>Een publicatieritme dat past bij je tijd, plus een aanpak voor de komende dertig dagen.</p></article></div>`);
   const questions=faq([['Moet ik al actief zijn op social media?','Nee. Je kunt aangeven dat je nog nergens actief bent. Het advies helpt je dan om gericht met één profiel te beginnen.'],['Hoe persoonlijk is het advies?','De tool combineert je zes antwoorden met vaste adviesregels. Het is een praktisch startpunt, geen volledige strategie of analyse van je bestaande accounts.'],['Kan ik mijn antwoorden aanpassen?','Ja. Ga tijdens de vragenlijst terug of kies bij het resultaat voor “Antwoorden aanpassen”. Bij het herladen van de pagina begin je opnieuw.'],['Wat gebeurt er met mijn gegevens?','De antwoorden blijven in deze geopende pagina en worden niet naar Brevo verzonden. Je kunt je startplan lokaal downloaden als tekstbestand. Een inschrijving voor tips is een aparte, vrijwillige keuze.'],['Moet ik daarna iets kopen?','Nee. Het startplan is gratis. Wil je hulp bij de uitvoering, dan kun je zelf een kennismaking plannen.']]);
   return body.replace(/<section class="tool-hero">[\s\S]*?<\/section>/,hero(true)+facts(true)+benefits)
     .replace('<section class="page-section" id="verdieping">',`${proof()}${questions}<section class="page-section" id="verdieping">`);
+}
+
+export function enrichToolPage(path, body) {
+  if (!['/social-media-jaarkalender/','/social-media-strategie/'].includes(path)) return body;
+  let html = campaignBody(path, body);
+  const strategy = path === '/social-media-strategie/';
+  const url = publicHttps(strategy ? leadConfig.strategyFormUrl : leadConfig.calendarFormUrl);
+  if (!url) throw new Error('Verified Brevo request form is required.');
+  const gate = section(strategy?'startplan':'download','Gratis aanvragen',strategy?'Jouw startplan begint hier.':'Ontvang jouw jaarkalender.',`<p>Vul je naam en e-mailadres in op ons Brevo-formulier. Bevestig daarna je e-mailadres via de link in je inbox. Je komt terug op de pagina met de kalender en de strategievragenlijst.</p>${action(url,strategy?'Ontvang mijn strategie':'Ontvang mijn kalender')}<p>Gratis. Geen account of betaling nodig. Deze aanvraag schrijft je niet in voor marketingmails. <a href="/privacy/">Lees onze privacyverklaring</a>.</p>`,'campaign-closing');
+  // Keep the real questionnaire and download off the public campaign pages.
+  if (strategy) html = html.replace(/<section class="page-section" id="startplan">[\s\S]*?(?=<section id="praktijk")/,gate);
+  else html = html.replace(/<section id="download"[\s\S]*$/,gate);
+  return html
+    .replace('Gratis · zes vragen · direct jouw resultaat','Gratis · naam en e-mailadres invullen · bevestigen via e-mail')
+    .replace('Gratis PDF · 15 pagina’s · direct downloaden','Gratis PDF · 15 pagina’s · na e-mailbevestiging')
+    .replace('Ja. Je downloadt de PDF direct. Je hoeft geen account aan te maken of je e-mailadres achter te laten.','Ja. Vul je naam en e-mailadres in en bevestig je aanvraag per e-mail. Daarna kun je de PDF downloaden. Je hebt geen account nodig.')
+    .replace('De antwoorden blijven in deze geopende pagina en worden niet naar Brevo verzonden. Je kunt je startplan lokaal downloaden als tekstbestand. Een inschrijving voor tips is een aparte, vrijwillige keuze.','Je naam en e-mailadres worden in Brevo opgeslagen voor je aanvraag. Na bevestiging beantwoord je de vragen; die antwoorden blijven in je browser en worden niet meegestuurd. Marketingmails zijn een aparte, vrijwillige keuze.');
 }

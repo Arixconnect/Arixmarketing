@@ -65,7 +65,7 @@ async function page(path,title,description,body,image='/assets/masterbarbershop-
   const isTool = toolLinks.some(([url]) => url === path);
   const newsletter = publicHttps(leadConfig.newsletterFormUrl);
   const output = isTool ? html.replace('</head>', '<link rel="stylesheet" href="/assets/tools.css"><script type="module" src="/assets/strategy.js"></script></head>')
-    .replace('</main>', `${newsletter?`<section class="page-section"><div class="inner"><h2>Een goed plan verdient een vervolg.</h2><p>Ontvang tips en aanbiedingen van Arix Marketing over social media, content en websites. Inschrijven is vrijwillig; de gratis tools blijven zonder inschrijving beschikbaar.</p><a class="site-button" href="${esc(newsletter)}" target="_blank" rel="noopener noreferrer">Ontvang tips van Arix</a><p>Je meldt je aan via Brevo en bevestigt je e-mailadres. Afmelden kan in iedere e-mail. Je antwoorden uit de vragenlijst worden niet meegestuurd. <a href="/privacy/">Privacy</a></p></div></section>`:''}</main>`)
+    .replace('</main>', `${newsletter?`<section class="page-section"><div class="inner"><h2>Een goed plan verdient een vervolg.</h2><p>Ontvang tips en aanbiedingen van Arix Marketing over social media, content en websites. Voor marketingmails meld je je apart en vrijwillig aan.</p><a class="site-button" href="${esc(newsletter)}" target="_blank" rel="noopener noreferrer">Ontvang tips van Arix</a><p>Je meldt je aan via Brevo en bevestigt je e-mailadres. Afmelden kan in iedere e-mail. Je antwoorden uit de vragenlijst worden niet meegestuurd. <a href="/privacy/">Privacy</a></p></div></section>`:''}</main>`)
     .replace('<body>', '<body class="tools-body">')
     .replaceAll(`href="${booking}"`, `href="${esc(toolBooking)}"`)
     .replace(`<a class="header-cta" href="${esc(toolBooking)}">Plan een kennismaking</a>`, `<a class="header-cta" href="${path==='/social-media-strategie/'?'#startplan':'#download'}">${path==='/social-media-strategie/'?'Maak mijn startplan':'Download mijn kalender'}</a>`)
@@ -74,11 +74,17 @@ async function page(path,title,description,body,image='/assets/masterbarbershop-
     ? output.replace('</head>', '<link rel="stylesheet" href="/assets/tools.css">'+salesAssets+'</head>')
       .replace('<body>', '<body class="tools-body prices-body">')
     : output;
-  await save(path.slice(1)+'index.html',priced); documents.push(path);
+  const delivery = path === '/gratis-tools/ontvangen/';
+  await save(path.slice(1)+'index.html',delivery
+    ? priced.replace('</head>', '<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/assets/tools.css"><script type="module" src="/assets/strategy.js"></script></head>').replace('<body>', '<body class="tools-body">')
+    : priced);
+  if (!delivery) documents.push(path);
 }
 await page('/social-media-jaarkalender/', 'Gratis social media jaarkalender 2027', 'Download de gratis Arix Marketing-jaarkalender: twaalf maanden, 52 contentideeën en een praktische planning voor 2027.', calendarPage(), '/assets/arix-marketing-social-20261006.jpg');
 await page('/social-media-strategie/', 'Jouw social media strategie in zes vragen', 'Maak gratis een persoonlijk startplan voor social media. Concrete contentideeën, kanalen en een ritme dat past bij jouw bedrijf.', strategyPage(), '/assets/arix-marketing-social-20261006.jpg');
 const toolsOnly = process.argv.includes('--tools-only');
+const questionnaire = strategyPage().split('<section class="page-section" id="startplan">')[1].split('<section class="page-section" id="verdieping">')[0];
+await page('/gratis-tools/ontvangen/', 'Jouw gratis tools voor 2027', 'Download de jaarkalender of maak je persoonlijke startplan.',`<section class="tool-hero"><div class="inner"><h1>Jouw gratis tools voor 2027</h1><p>Download je jaarkalender of beantwoord zes vragen voor een persoonlijk startplan.</p><div class="form-actions"><a class="site-button" href="/downloads/arix-social-media-jaarkalender-2027.pdf" download>Download mijn kalender</a><a class="site-button" href="#startplan">Maak mijn startplan</a></div></div></section><section class="page-section" id="startplan">${questionnaire}`, '/assets/arix-marketing-social-20261006.jpg');
 if (!toolsOnly) {
 await page('/prijzen/', 'Prijzen voor social media, websites en campagnes', 'Vergelijk de pakketten en tarieven van Arix Marketing voor social media, websites, contentproductie en strategie.', pricesPage(), '/assets/arix-marketing-social-20261006.jpg');
 await page('/diensten/','Online zichtbaarheid: onze diensten','Social media, SEO, AI-vindbaarheid, websites en werving voor lokale bedrijven. Kies de aanpak die bij jouw vraag past.',hero('Diensten','Van zichtbaar zijn naar gekozen worden.','Je hoeft niet overal tegelijk te beginnen. Kies de dienst die past bij jouw bedrijf, of start met een zichtbaarheidsanalyse.')+section('Waar wil jij aan werken?',serviceCards())+section('Werk uit de praktijk',caseCards(['broodje-en-co','master-barbershop']),true)+closing());
