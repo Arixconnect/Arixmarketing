@@ -44,7 +44,7 @@ async function save(path, html) {
   await mkdir(new URL('./', new URL(path, root)), {recursive:true});
   await writeFile(new URL(path, root), html);
 }
-const nav = [['/','Home'],['/diensten/','Diensten'],['/cases/','Cases'],['/over-ons/','Over ons'],['/contact/','Contact']];
+const nav = [['/','Home'],['/diensten/','Diensten'],['/cases/','Cases'],['/prijzen/','Prijzen'],['/over-ons/','Over ons'],['/contact/','Contact']];
 const button = () => `<a class="site-button" href="${booking}">Plan een kennismaking</a>`;
 function header(path) {
   return `<header class="site-header shared-header"><a class="brand" href="/" aria-label="Arix Marketing home"><img src="/assets/logo-arixmarketing.svg" alt="" width="42" height="42"><span class="brand-text"><strong>Arix Marketing</strong><small>Social media &amp; content bureau</small></span></a><button class="menu-toggle" type="button" aria-label="Menu openen" aria-controls="site-nav" aria-expanded="false"><span></span><span></span><span></span></button><div class="header-actions" id="site-nav"><nav class="nav" aria-label="Hoofdnavigatie">${nav.map(([url,label])=>`<a href="${url}"${(url==='/'?path===url:path.startsWith(url))?' aria-current="page"':''}>${label}</a>`).join('')}</nav><a class="header-cta" href="${booking}">Plan een kennismaking</a></div></header>`;

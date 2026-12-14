@@ -53,7 +53,7 @@ for file, page in pages.items():
     if not page.redirect:
         if page.h1 != 1: errors.append(f'{name}: expected one H1')
         if not page.description or not page.canonical: errors.append(f'{name}: missing metadata')
-        if page.nav != ['/', '/diensten/', '/cases/', '/over-ons/', '/contact/']: errors.append(f'{name}: inconsistent navigation')
+        if page.nav != ['/', '/diensten/', '/cases/', '/prijzen/', '/over-ons/', '/contact/']: errors.append(f'{name}: inconsistent navigation')
     if len(page.ids) != len(set(page.ids)): errors.append(f'{name}: duplicate IDs')
     for href in page.links + page.assets:
         u = urlsplit(href)
