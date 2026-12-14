@@ -1,7 +1,7 @@
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {services, cases} from '../site/content.mjs';
-import {calendarPage, strategyPage, toolLinks} from '../site/sales-pages.mjs';
+import {calendarPage, strategyPage, toolLinks, pricesPage, salesAssets} from '../site/sales-pages.mjs';
 import {booking as toolBooking} from '../assets/pricing-data.js';
 import {leadConfig, publicHttps} from '../assets/lead-config.js';
 import {enrichToolPage} from '../site/tool-campaigns.mjs';
@@ -70,12 +70,17 @@ async function page(path,title,description,body,image='/assets/masterbarbershop-
     .replaceAll(`href="${booking}"`, `href="${esc(toolBooking)}"`)
     .replace(`<a class="header-cta" href="${esc(toolBooking)}">Plan een kennismaking</a>`, `<a class="header-cta" href="${path==='/social-media-strategie/'?'#startplan':'#download'}">${path==='/social-media-strategie/'?'Maak mijn startplan':'Download mijn kalender'}</a>`)
     .replace('<main id="main-content">', `<main id="main-content"><nav class="tool-subnav inner" aria-label="Gratis tools">${toolLinks.map(([url,label])=>`<a href="${url}"${url===path?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`) : html;
-  await save(path.slice(1)+'index.html',output); documents.push(path);
+  const priced = path === '/prijzen/'
+    ? output.replace('</head>', '<link rel="stylesheet" href="/assets/tools.css">'+salesAssets+'</head>')
+      .replace('<body>', '<body class="tools-body prices-body">')
+    : output;
+  await save(path.slice(1)+'index.html',priced); documents.push(path);
 }
 await page('/social-media-jaarkalender/', 'Gratis social media jaarkalender 2027', 'Download de gratis Arix Marketing-jaarkalender: twaalf maanden, 52 contentideeën en een praktische planning voor 2027.', calendarPage(), '/assets/arix-marketing-social-20261006.jpg');
 await page('/social-media-strategie/', 'Jouw social media strategie in zes vragen', 'Maak gratis een persoonlijk startplan voor social media. Concrete contentideeën, kanalen en een ritme dat past bij jouw bedrijf.', strategyPage(), '/assets/arix-marketing-social-20261006.jpg');
 const toolsOnly = process.argv.includes('--tools-only');
 if (!toolsOnly) {
+await page('/prijzen/', 'Prijzen voor social media, websites en campagnes', 'Vergelijk de pakketten en tarieven van Arix Marketing voor social media, websites, contentproductie en strategie.', pricesPage(), '/assets/arix-marketing-social-20261006.jpg');
 await page('/diensten/','Online zichtbaarheid: onze diensten','Social media, SEO, AI-vindbaarheid, websites en werving voor lokale bedrijven. Kies de aanpak die bij jouw vraag past.',hero('Diensten','Van zichtbaar zijn naar gekozen worden.','Je hoeft niet overal tegelijk te beginnen. Kies de dienst die past bij jouw bedrijf, of start met een zichtbaarheidsanalyse.')+section('Waar wil jij aan werken?',serviceCards())+section('Werk uit de praktijk',caseCards(['broodje-en-co','master-barbershop']),true)+closing());
 for (const s of services) {
   await page(`/diensten/${s.slug}/`,`${s.name} voor lokale bedrijven`,s.description,

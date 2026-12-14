@@ -1,0 +1,14 @@
+.prices-body .price-jump,.prices-body .choice-row{display:flex;flex-wrap:wrap;gap:8px}
+.prices-body .price-jump{padding:16px 5%}
+.prices-body .price-jump a,.prices-body .choice-row button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;font:inherit;font-weight:700}
+.prices-body .choice-row button{cursor:pointer}
+.prices-body .choice-row button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.prices-body .offer-grid{align-items:stretch}
+.prices-body .offer-card{display:flex;flex-direction:column;align-items:flex-start}
+.prices-body .offer-card .site-button{margin-top:auto}
+.prices-body .offer-card ul{margin-bottom:20px}
+.prices-body .offer-card.recommended{border-color:var(--gold)}
+.prices-body .offer-label{font-weight:750}
+.prices-body .price-list>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.prices-body .price-list dd{margin:0;font-weight:750}
+.prices-body [id]{scroll-margin-top:100px}
