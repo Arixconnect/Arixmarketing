@@ -28,7 +28,7 @@ function secureHtml(html) {
     "img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://tracker.metricool.com",
     "font-src 'self'",
     "connect-src 'self' https://www.googletagmanager.com https://tracker.metricool.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com",
-    "frame-src https://www.youtube-nocookie.com https://arixconnect.github.io https://masterbarbershop.nl https://www.masterbarbershop.nl https://studiekunst.nl https://www.studiekunst.nl https://www.googletagmanager.com",
+    "frame-src https://www.youtube-nocookie.com https://arixconnect.github.io https://masterbarbershop.nl https://www.masterbarbershop.nl https://studiekunst.nl https://www.studiekunst.nl https://www.googletagmanager.com" + (html.includes('/assets/calendar-popup.js') ? ' https://061213bc.sibforms.com' : ''),
     "media-src 'self' blob:",
     "form-action 'self' https://arixmarketing.setmore.com",
     "upgrade-insecure-requests"
